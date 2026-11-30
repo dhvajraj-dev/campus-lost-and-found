@@ -8,13 +8,64 @@ const router = express.Router();
 // Register a new user
 router.post("/register", async (req, res) => {
   try {
-    const { fullName, email, password } = req.body;
+   const {
+  fullName: rawFullName,
+  email: rawEmail,
+  password,
+} = req.body ?? {};
 
-    if (!fullName || !email || !password) {
-      return res.status(400).json({
-        message: "Full name, email, and password are required",
-      });
-    }
+// Check types before calling string methods.
+if (
+  typeof rawFullName !== "string" ||
+  typeof rawEmail !== "string" ||
+  typeof password !== "string"
+) {
+  return res.status(400).json({
+    message: "Full name, email, and password must be provided as text",
+  });
+}
+
+const fullName = rawFullName.trim();
+const email = rawEmail.trim();
+
+if (!fullName || !email || !password) {
+  return res.status(400).json({
+    message: "Full name, email, and password are required",
+  });
+}
+
+if (fullName.length > 100) {
+  return res.status(400).json({
+    message: "Full name must be 100 characters or fewer",
+  });
+}
+
+if (email.length > 150) {
+  return res.status(400).json({
+    message: "Email must be 150 characters or fewer",
+  });
+}
+
+// Basic format check; this does not verify email ownership.
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!emailPattern.test(email)) {
+  return res.status(400).json({
+    message: "Please enter a valid email address",
+  });
+}
+
+if (password.length < 8) {
+  return res.status(400).json({
+    message: "Password must be at least 8 characters long",
+  });
+}
+
+if (Buffer.byteLength(password, "utf8") > 72) {
+  return res.status(400).json({
+    message: "Password is too long. Please use a shorter password",
+  });
+}
 
     const pool = await connectDB();
 
