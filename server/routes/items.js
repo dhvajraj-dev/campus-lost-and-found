@@ -170,5 +170,85 @@ router.get("/:id", async (req, res) => {
     });
   }
 });
+// Admin: list all items
+router.get("/admin/all", authenticateUser, async (req, res) => {
+  try {
+    if (req.user.role !== "Admin") {
+      return res.status(403).json({
+        message: "Admin access required",
+      });
+    }
 
+    const pool = await connectDB();
+
+    const result = await pool.request().query(`
+      SELECT
+        i.ItemId,
+        i.ItemType,
+        i.Title,
+        i.Category,
+        i.Location,
+        i.Status,
+        i.CreatedAt,
+        u.FullName AS ReportedBy
+      FROM Items i
+      INNER JOIN Users u ON i.UserId = u.UserId
+      ORDER BY i.CreatedAt DESC
+    `);
+
+    res.json({
+      items: result.recordset,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Something went wrong while loading items",
+    });
+  }
+});
+
+// Admin: remove an item
+router.put("/:id/remove", authenticateUser, async (req, res) => {
+  try {
+    if (req.user.role !== "Admin") {
+      return res.status(403).json({
+        message: "Admin access required",
+      });
+    }
+
+    const itemId = parseInt(req.params.id);
+
+    if (!itemId) {
+      return res.status(400).json({
+        message: "Invalid item ID",
+      });
+    }
+
+    const pool = await connectDB();
+
+    const result = await pool
+      .request()
+      .input("ItemId", sql.Int, itemId)
+      .query(`
+        UPDATE Items
+        SET Status = 'Removed'
+        WHERE ItemId = @ItemId
+      `);
+
+    if (result.rowsAffected[0] === 0) {
+      return res.status(404).json({
+        message: "Item not found",
+      });
+    }
+
+    res.json({
+      message: "Item removed successfully",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Something went wrong while removing the item",
+    });
+  }
+});
 export default router;

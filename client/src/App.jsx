@@ -13,20 +13,31 @@ import Register from "./pages/Register.jsx";
 import ReportItem from "./pages/ReportItem.jsx";
 import ItemDetails from "./pages/ItemDetails.jsx";
 import MyClaims from "./pages/MyClaims.jsx";
+import AdminPanel from "./pages/AdminPanel.jsx";
 import { setAuthToken } from "./services/api";
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+  const savedToken = localStorage.getItem("token");
+
+  if (savedToken) {
+    setAuthToken(savedToken);
+    return true;
+  }
+
+  return false;
+});
 
   function handleLogin(token) {
-    setAuthToken(token);
-    setIsLoggedIn(true);
-  }
-
+  localStorage.setItem("token", token);
+  setAuthToken(token);
+  setIsLoggedIn(true);
+}
   function handleLogout() {
-    setAuthToken(null);
-    setIsLoggedIn(false);
-  }
+  localStorage.removeItem("token");
+  setAuthToken(null);
+  setIsLoggedIn(false);
+}
 
   return (
     <BrowserRouter>
@@ -61,6 +72,12 @@ export default function App() {
                 >
                  My Claims
                   </Link>
+                  <Link
+                   to="/admin"
+                   className="text-gray-700 hover:text-blue-600"
+                  >
+                  Admin
+                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -142,6 +159,16 @@ export default function App() {
          )
         }
       />
+      <Route
+       path="/admin"
+       element={
+         isLoggedIn ? (
+           <AdminPanel />
+         ) : (
+           <Navigate to="/login" replace />
+       )
+      }
+     />
         <Route
           path="*"
           element={<Navigate to="/" replace />}

@@ -121,7 +121,7 @@ router.get("/item/:itemId", authenticateUser, async (req, res) => {
     i.UserId AS ItemOwnerId
   FROM Claims c
   INNER JOIN Items i ON c.ItemId = i.ItemId
-  WHERE c.ClaimId = @ClaimId
+  WHERE c.ItemId = @ItemId
 `);
 
     res.json({
