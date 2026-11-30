@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { Link } from "react-router-dom";
 
 export default function Home() {
   const [items, setItems] = useState([]);
@@ -95,10 +96,11 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((item) => (
-            <div
-              key={item.ItemId}
-              className="bg-white rounded-lg shadow p-5 flex flex-col"
-            >
+           <Link
+            key={item.ItemId}
+            to={`/items/${item.ItemId}`}
+            className="bg-white rounded-lg shadow p-5 flex flex-col hover:shadow-md"
+          >
               <span
                 className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-3 ${
                   item.ItemType === "Lost"
@@ -131,7 +133,7 @@ export default function Home() {
                   <strong>Status:</strong> {item.Status}
                 </p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </main>

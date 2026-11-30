@@ -11,6 +11,8 @@ import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import ReportItem from "./pages/ReportItem.jsx";
+import ItemDetails from "./pages/ItemDetails.jsx";
+import MyClaims from "./pages/MyClaims.jsx";
 import { setAuthToken } from "./services/api";
 
 export default function App() {
@@ -53,7 +55,12 @@ export default function App() {
                 >
                   Report Item
                 </Link>
-
+                <Link
+                  to="/claims"
+                  className="text-gray-700 hover:text-blue-600"
+                >
+                 My Claims
+                  </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -121,7 +128,20 @@ export default function App() {
             )
           }
         />
-
+        <Route
+          path="/items/:id"
+          element={<ItemDetails isLoggedIn={isLoggedIn} />}
+        />
+        <Route
+        path="/claims"
+        element={
+          isLoggedIn ? (
+            <MyClaims />
+          ) : (
+            <Navigate to="/login" replace />
+         )
+        }
+      />
         <Route
           path="*"
           element={<Navigate to="/" replace />}

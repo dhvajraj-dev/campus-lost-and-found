@@ -220,4 +220,59 @@ router.put("/:claimId", authenticateUser, async (req, res) => {
     });
   }
 });
+// Get all claims for the logged-in item owner or Admin
+router.get("/", authenticateUser, async (req, res) => {
+  try {
+    const pool = await connectDB();
+
+
+    let query = `
+      SELECT
+        c.ClaimId,
+        c.ItemId,
+        c.ClaimantId,
+        c.Description,
+        c.ContactInfo,
+        c.Status,
+        c.CreatedAt,
+        i.Title AS ItemTitle,
+        i.ItemType,
+        i.Status AS ItemStatus,
+        i.UserId AS ItemOwnerId,
+        u.FullName AS ClaimantName
+      FROM Claims c
+      INNER JOIN Items i ON c.ItemId = i.ItemId
+      INNER JOIN Users u ON c.ClaimantId = u.UserId
+    `;
+
+
+    if (req.user.role !== "Admin") {
+      query += " WHERE i.UserId = @UserId";
+    }
+
+
+    query += " ORDER BY c.CreatedAt DESC";
+
+
+    const request = pool.request();
+
+
+    if (req.user.role !== "Admin") {
+      request.input("UserId", sql.Int, req.user.userId);
+    }
+
+
+    const result = await request.query(query);
+
+
+    res.json({
+      claims: result.recordset,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Something went wrong while loading claims",
+    });
+  }
+});
 export default router;
